@@ -13,14 +13,14 @@ musicPanel.innerHTML='<h2 id="music-title"></h2><p class="info" id="music-status
 visualPanel.before(musicPanel);
 let musicKey='',musicMap=[],musicCards=[],musicPrevious=[],musicWaiting=-1,musicPad=null;
 function musicStorage(p){return 'music-v112-'+activeLayout+(activeLayout==='beatmania'?'-'+beatMode:'')+'-'+JSON.stringify([p?.id||'',p?.mapping||'',p?.buttons.length||0])}
-function popnUsesJoy(p){return !!p&&(/Popn JOY/i.test(p.id)||(p.mapping!=='standard'&&p.buttons.length===12&&p.axes.length===0))}
+function popnUsesJoy(p){return !!p&&p.mapping!=='standard'&&(/Popn JOY/i.test(p.id)||(p.buttons.length===12&&p.axes.length===0))}
 function musicDefaults(){return activeLayout==='popn'?(popnUsesJoy(selected())?[0,1,2,3,4,5,6,7,8,9,10]:[3,1,5,0,4,2,7,12,6,8,9]):activeLayout==='roulette'?[12,13,12,13,14,15,3,1,0,2,4,6,5,7,8,9]:activeLayout==='beatmania'?(beatMode==='7'?[2,4,0,5,1,6,14,12,13,8,9]:[2,4,0,5,1,12,13,8,9]):activeLayout==='guitar'?[7,1,3,12,6,8,9]:[3,1,7,5,0,6,8,9]}
 function musicSave(){try{localStorage.setItem(musicKey,JSON.stringify(musicMap))}catch{}}
 function musicBuild(p){const key=musicStorage(p);if(key===musicKey&&p===musicPad)return;musicPad=p;
  if(key===musicKey)return;musicKey=key;musicMap=musicDefaults();musicWaiting=-1;musicPrevious=(p?.buttons||[]).map(b=>b.value>.5);musicCards=[];
  try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved)&&saved.length===musicMap.length&&saved.every(v=>Number.isInteger(v)&&v>=-1&&v<128))musicMap=saved}catch{}
  $('music-cards').replaceChildren();musicKinds[activeLayout].forEach((name,i)=>{const card=document.createElement('div');card.className='mini';const title=document.createElement('strong');title.textContent=name;const value=document.createElement('div');const assign=document.createElement('button');assign.textContent='割当';assign.onclick=()=>{musicWaiting=i;musicPrevious=(selected()?.buttons||[]).map(b=>b.value>.5);$('music-status').textContent=name+'を操作してください（押しっぱなしの入力は一度離してください）。'};card.append(title,value,assign);$('music-cards').append(card);musicCards.push({card,value,count:0,until:0})});
- $('music-status').textContent=activeLayout==='popn'?'USB v0.8.24以降の専用JOY出力では、A〜I＝JOY1〜9、SELECT＝JOY10、START＝JOY11です。Livelyの画像に合わせた配置で、左白のJOY1は推定です。旧XInput出力も表示できます。ゲームでの認識確認は未実施です。':activeLayout==='roulette'?'仮実装・実機未検証です。ルーレットをビーマニのスクラッチと同じ↑（B12）／↓（B13）と仮定しています。方向・対応は未確認で、回転角・出目・速度は取得しません。反応が異なる場合は割当を変更してください。':activeLayout==='beatmania'?'ターンテーブルは方向入力で、回転角や速度ではありません。':activeLayout==='guitar'?'KONAMI PS端子用の標準配置。異なる場合は割当を変更できます。':'実機で確認したPS用ドラマニ配置です。↑（B12）は常時オンの識別信号として別表示します。配置が異なる場合は割当を変更できます。';
+ $('music-status').textContent=activeLayout==='popn'?'USB v0.8.25以降はRU014接続中のBOOT単押しで、専用JOY出力とiPhone向けXInput出力を切り替えます。JOYはA〜I＝JOY1〜9、XInputはv0.8.23相当の配置です。モードは保存されます。':activeLayout==='roulette'?'仮実装・実機未検証です。ルーレットをビーマニのスクラッチと同じ↑（B12）／↓（B13）と仮定しています。方向・対応は未確認で、回転角・出目・速度は取得しません。反応が異なる場合は割当を変更してください。':activeLayout==='beatmania'?'ターンテーブルは方向入力で、回転角や速度ではありません。':activeLayout==='guitar'?'KONAMI PS端子用の標準配置。異なる場合は割当を変更できます。':'実機で確認したPS用ドラマニ配置です。↑（B12）は常時オンの識別信号として別表示します。配置が異なる場合は割当を変更できます。';
 }
 $('music-reset').onclick=()=>{musicMap=musicDefaults();musicSave();musicKey='';musicBuild(selected())};
 let otherOpen=false;
