@@ -1,0 +1,24 @@
+RU014系ポップンコントローラー・外部情報との照合 (2026-11-27)
+
+1. David Britten氏本人の解析資料
+https://www2.gvsu.edu/brittedg/pnmcontroller.pdf
+PS用ポップンを識別する信号はD-padのLeft/Right/Down常時押下。
+図の標準対応は上段Circle/Cross/Square/Up、下段Triangle/R1/L1/R2/L2。SELECT/STARTは通常どおり。
+利用者の写真のA-Iに合わせるとA=Triangle, B=Circle, C=R1, D=Cross, E=L1, F=Square, G=R2, H=Up, I=L2。
+
+2. PSX-SPX リバースエンジニアリング資料
+https://psx-spx.consoledev.net/controllersandmemorycards/#controllers-popn-controllers
+PS1/PS2のポップン用機器はID41h、最初のボタンバイトのbits5-7が常時0で、Left/Right/Down常時押下として報告すると記載。
+型番の参考:
+https://psx-spx.consoledev.net/hardwarenumbers/
+RU014=Konami Pop'n Music、RU014-J2=Pop'n Controller 2を列挙。
+RU014-J2の個別実機動作は本プロジェクトで未検証。
+
+今回の取得データとの比較:
+無操作のbyte3=0x1fは常時Left/Right/Downと一致。Hの0x0fはUpの追加と一致。
+A/B/D/E/F/G/H/IとSELECT/STARTは公開標準対応と一致。
+Cの取得値byte4=0xe7はR1とTriangleが両方押されている値。公開対応のC単独はR1なので0xf7、A+Cは0xe7になる。
+この違いが押下時のA混入・個体不良・別の要因かは今回の情報だけでは確定できない。
+v0.8.22で入れたC時のA抑制は撤回し、v0.8.23では各信号を独立して保持する。
+公開標準対応はA/Cが同じ信号を共有するという説明を裏付けないため、「CとA+Cを区別不能」という仕様説明も撤回。
+更新後のRU014実機再検証は未実施。もし再取得できる場合はA単独、C単独、A+Cの比較が望ましい。
